@@ -118,8 +118,13 @@ export function RunnerScreen({ container, initialSession, onBell, onComplete, on
     <AppScreen scroll={false}>
       <View style={styles.runner}>
         <View style={styles.status}>
-          <Text style={[styles.phase, { color: phaseColor }]}>{paused ? 'PAUSED' : preparing ? 'GET READY' : session.timerState.phase.toUpperCase()}</Text>
-          <Text style={styles.round}>{preparing ? 'Workout starts in' : `Round ${session.timerState.roundIndex + 1} of ${session.workoutSnapshot.rounds}`}</Text>
+          <View style={[styles.phaseBadge, { backgroundColor: `${phaseColor}18`, borderColor: phaseColor }]}>
+            <Text style={[styles.phase, { color: phaseColor }]}>{paused ? 'PAUSED' : preparing ? 'GET READY' : session.timerState.phase.toUpperCase()}</Text>
+          </View>
+          <View style={styles.roundBlock}>
+            <Text style={styles.roundLabel}>{preparing ? 'STARTING' : 'ROUND'}</Text>
+            <Text style={styles.round}>{preparing ? 'Get ready' : `${session.timerState.roundIndex + 1} / ${session.workoutSnapshot.rounds}`}</Text>
+          </View>
         </View>
 
         <View accessibilityLabel={`${remainingSeconds} seconds remaining`} style={[styles.timerDial, compact && styles.timerDialCompact, { borderColor: phaseColor }]}>
@@ -129,11 +134,14 @@ export function RunnerScreen({ container, initialSession, onBell, onComplete, on
           </View>
         </View>
 
-        <View style={[styles.movementArea, compact && styles.movementAreaCompact]}>
+        <View style={[styles.movementArea, compact && styles.movementAreaCompact, { borderColor: `${phaseColor}55` }]}>
           {resting ? (
             <BreathingGuide active={!paused} color={phaseColor} compact={compact} />
           ) : (
-            <Text style={styles.exercise}>{preparing ? 'Get set.' : exercise?.name}</Text>
+            <View style={styles.currentMovement}>
+              <Text style={[styles.currentKicker, { color: phaseColor }]}>{preparing ? 'COMING UP' : 'MOVE NOW'}</Text>
+              <Text style={styles.exercise}>{preparing ? exercise?.name ?? 'Get set.' : exercise?.name}</Text>
+            </View>
           )}
         </View>
 
@@ -199,9 +207,12 @@ function BreathingGuide({ active, color, compact }: { active: boolean; color: st
 
 const styles = StyleSheet.create({
   runner: { alignItems: 'center', flex: 1, justifyContent: 'space-between', paddingBottom: spacing.md },
-  status: { alignItems: 'center' },
-  phase: { fontSize: 13, fontWeight: '900', letterSpacing: 2 },
-  round: { color: colors.textMuted, fontSize: 15, fontWeight: '700', marginTop: spacing.sm },
+  status: { alignItems: 'center', flexDirection: 'row', gap: spacing.md, justifyContent: 'center', width: '100%' },
+  phaseBadge: { alignItems: 'center', borderRadius: radii.pill, borderWidth: 1.5, justifyContent: 'center', minHeight: 44, paddingHorizontal: spacing.lg },
+  phase: { fontSize: 14, fontWeight: '900', letterSpacing: 1.8 },
+  roundBlock: { alignItems: 'flex-start', borderLeftColor: colors.border, borderLeftWidth: 1.5, minHeight: 44, justifyContent: 'center', paddingLeft: spacing.md },
+  roundLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '900', letterSpacing: 1.4 },
+  round: { color: colors.text, fontSize: 21, fontWeight: '900', lineHeight: 24, marginTop: 1 },
   timerDial: {
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -229,8 +240,10 @@ const styles = StyleSheet.create({
   timer: { fontSize: 72, fontWeight: '900', letterSpacing: -4, lineHeight: 76 },
   timerCompact: { fontSize: 58, lineHeight: 62 },
   secondsLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase' },
-  movementArea: { alignItems: 'center', justifyContent: 'center', minHeight: 118, width: '100%' },
+  movementArea: { alignItems: 'center', backgroundColor: colors.successSurface, borderRadius: radii.md, borderWidth: 1.5, justifyContent: 'center', minHeight: 118, paddingHorizontal: spacing.lg, width: '100%' },
   movementAreaCompact: { minHeight: 92 },
+  currentMovement: { alignItems: 'center' },
+  currentKicker: { fontSize: 11, fontWeight: '900', letterSpacing: 1.7, marginBottom: spacing.xs },
   exercise: { color: colors.text, fontSize: 30, fontWeight: '900', lineHeight: 36, textAlign: 'center' },
   breathingGuide: { alignItems: 'center', height: 118, justifyContent: 'center', width: 150 },
   breathingGuideCompact: { height: 92 },

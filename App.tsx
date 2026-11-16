@@ -8,6 +8,7 @@ import { useAnalytics } from './src/analytics/useAnalytics';
 import { createAppContainer, type AppContainer } from './src/application/appContainer';
 import { analyticsConfig } from './src/config/analyticsConfig';
 import { appConfig } from './src/config/appConfig';
+import { workoutAudioMode } from './src/config/workoutAudio';
 import type { WorkoutSession } from './src/domain/session';
 import type { WorkoutTemplate } from './src/domain/workout';
 import { colors } from './src/theme/colors';
@@ -76,10 +77,7 @@ function SwingApp() {
   }, [bellStatus.isLoaded, playLoadedBell]);
 
   useEffect(() => {
-    void setAudioModeAsync({
-      playsInSilentMode: true,
-      interruptionMode: 'doNotMix'
-    }).catch((error) => {
+    void setAudioModeAsync(workoutAudioMode).catch((error) => {
       console.warn('Swing could not configure workout audio.', error);
       analytics.error('workout audio configuration failed', error);
     });

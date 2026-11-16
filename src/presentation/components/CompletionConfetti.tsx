@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     height: 13,
     left: '50%',
     position: 'absolute',
-    top: '18%',
+    top: '22%',
     width: 8,
   },
 });

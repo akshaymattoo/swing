@@ -15,6 +15,7 @@ import {
 } from '../src/domain/session';
 import type { WorkoutTemplate } from '../src/domain/workout';
 import { completionMessageForSession, completionMessages } from '../src/domain/completionMessages';
+import { workoutAudioMode } from '../src/config/workoutAudio';
 import { defaultDailyVideoEquipment, type VideoWorkout } from '../src/domain/videoWorkout';
 import { DEFAULT_STARTUP_SECONDS, equipmentEmoji, workoutDurationSeconds } from '../src/domain/workout';
 import { classifyWorkoutIntensity, movementDemand, workoutDemandScore } from '../src/domain/workoutIntensity';
@@ -278,7 +279,7 @@ async function videoWorkoutOfDayTests() {
     id: 'video-a',
     youtubeVideoId: 'a',
     title: 'Workout A',
-    channelName: 'Channel',
+    channelName: 'Precision Kettlebells',
     youtubeUrl: 'https://www.youtube.com/watch?v=a',
     durationSeconds: 1200,
     equipment: 'kettlebell',
@@ -295,6 +296,7 @@ async function videoWorkoutOfDayTests() {
     { ...base, id: 'video-b', youtubeVideoId: 'b', title: 'Workout B' },
     { ...base, id: 'video-body-a', youtubeVideoId: 'body-a', title: 'Bodyweight A', equipment: 'bodyweight' },
     { ...base, id: 'video-body-b', youtubeVideoId: 'body-b', title: 'Bodyweight B', equipment: 'bodyweight' },
+    { ...base, id: 'video-other-kettlebell', youtubeVideoId: 'other-kb', title: 'Other Kettlebell', channelName: 'Another Coach' },
     { ...base, id: 'video-dumbbell', youtubeVideoId: 'd', title: 'Dumbbell Workout', equipment: 'dumbbells' },
     { ...base, id: 'video-ineligible', youtubeVideoId: 'c', title: 'Tutorial', wodEligible: false },
     { ...base, id: 'youtube-9ld28ugcdpI', youtubeVideoId: '9ld28ugcdpI', title: 'Trick or Treat', equipment: 'bodyweight', wodEligible: false },
@@ -312,6 +314,7 @@ async function videoWorkoutOfDayTests() {
   equal(repeated.kettlebell?.id, first.kettlebell?.id, 'the same local day keeps its kettlebell assignment');
   assert(first.bodyweight?.equipment === 'bodyweight', 'every day has a bodyweight workout');
   assert(first.kettlebell?.equipment === 'kettlebell', 'every day has a kettlebell workout');
+  equal(first.kettlebell?.channelName, 'Precision Kettlebells', 'kettlebell recommendations only use Precision Kettlebells');
   equal(
     (await service.getForDate(firstDay))?.equipment,
     defaultDailyVideoEquipment(firstDay),
@@ -348,6 +351,20 @@ async function videoWorkoutOfDayTests() {
   const thanksgiving = await service.getPairForDate(new Date(2026, 10, 26, 8));
   equal(thanksgiving.bodyweight?.id, 'youtube-cbKkB3POqaY', 'Thanksgiving uses the selected approachable bodyweight workout');
   equal(thanksgiving.kettlebell?.id, 'youtube-Ubj-a2DcyJw', 'Thanksgiving uses Turkey Day Damage Control');
+
+  const nonPrecisionAssignments = new MemoryDailyVideoWorkoutRepository([{
+    localDate: oldDateKey,
+    equipment: 'kettlebell',
+    workoutVideoId: 'video-other-kettlebell',
+    selectedAt: oldDate.toISOString()
+  }]);
+  const precisionReplacement = await new VideoWorkoutOfDayService(videos, nonPrecisionAssignments).getForDate(oldDate, 'kettlebell');
+  equal(precisionReplacement?.channelName, 'Precision Kettlebells', 'a cached non-Precision kettlebell recommendation is replaced');
+}
+
+async function workoutAudioTests() {
+  equal(workoutAudioMode.playsInSilentMode, true, 'bells remain audible when the phone is in silent mode');
+  equal(workoutAudioMode.interruptionMode, 'mixWithOthers', 'bells mix with music from other apps');
 }
 
 async function completionMessageTests() {
@@ -406,6 +423,7 @@ async function run() {
     ['daily workout selection', dailyWorkoutTests],
     ['swipe-to-delete settling', swipeToDeleteTests],
     ['video workout of the day', videoWorkoutOfDayTests],
+    ['workout audio policy', workoutAudioTests],
     ['completion messages', completionMessageTests],
     ['generated video catalog', videoCatalogTests]
   ];

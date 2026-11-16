@@ -14,6 +14,7 @@
   "include": [
     "src/domain/**/*.ts",
     "src/application/**/*.ts",
+    "src/config/workoutAudio.ts",
     "src/infrastructure/memory/**/*.ts",
     "tests/**/*.ts"
   ]

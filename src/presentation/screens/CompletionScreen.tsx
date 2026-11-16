@@ -19,7 +19,8 @@ export function CompletionScreen({ session, onDone }: Props) {
     <AppScreen scroll={false}>
       <View style={styles.content}>
         <CompletionConfetti />
-        <View style={styles.check}><EditorialIcon accent="#FFE7A3" color={colors.onPrimary} name="check" size={40} /></View>
+        <Text style={styles.eyebrow}>WORKOUT COMPLETE</Text>
+        <View style={styles.check}><EditorialIcon accent="#FFE7A3" color={colors.onPrimary} name="check" size={44} /></View>
         <Text style={styles.title}>You earned{`\n`}this sweat.</Text>
         <Text style={styles.message}>{message}</Text>
         <View style={styles.action}>
@@ -32,8 +33,9 @@ export function CompletionScreen({ session, onDone }: Props) {
 
 const styles = StyleSheet.create({
   content: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  check: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
-  title: { color: colors.text, fontSize: 40, lineHeight: 44, fontWeight: '900', letterSpacing: -1.5, textAlign: 'center' },
-  message: { color: colors.work, fontSize: 17, fontWeight: '800', lineHeight: 23, marginTop: spacing.lg, maxWidth: 280, textAlign: 'center' },
-  action: { width: '100%', marginTop: spacing.xxl }
+  eyebrow: { color: colors.primary, fontSize: 12, fontWeight: '900', letterSpacing: 2.2, marginBottom: spacing.lg },
+  check: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
+  title: { color: colors.text, fontSize: 42, lineHeight: 45, fontWeight: '900', letterSpacing: -1.7, textAlign: 'center' },
+  message: { color: colors.work, fontSize: 19, fontWeight: '800', lineHeight: 26, marginTop: spacing.xl, maxWidth: 305, textAlign: 'center' },
+  action: { width: '100%', marginTop: 40 }
 });

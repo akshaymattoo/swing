@@ -41,11 +41,11 @@ export class VideoWorkoutOfDayService {
     const existing = await this.assignments.getByDateAndEquipment(dateKey, equipment);
     if (existing) {
       const video = await this.videos.getById(existing.workoutVideoId);
-      if (video?.isActive && video.wodEligible && video.equipment === equipment) return video;
+      if (video?.isActive && video.wodEligible && this.isEligibleForEquipment(video, equipment)) return video;
     }
 
     const eligible = (await this.videos.listEligible())
-      .filter((video) => isMvpEquipment(video.equipment) && video.equipment === equipment);
+      .filter((video) => isMvpEquipment(video.equipment) && this.isEligibleForEquipment(video, equipment));
     if (eligible.length === 0) return null;
 
     const history = await this.assignments.listAll();
@@ -73,6 +73,12 @@ export class VideoWorkoutOfDayService {
       selectedAt: date.toISOString()
     });
     return selected;
+  }
+
+  private isEligibleForEquipment(video: VideoWorkout, equipment: MvpEquipment) {
+    if (video.equipment !== equipment) return false;
+    if (equipment === 'bodyweight') return true;
+    return video.channelName.trim().toLocaleLowerCase() === 'precision kettlebells';
   }
 
   private dailyRank(dateKey: string, video: VideoWorkout) {
