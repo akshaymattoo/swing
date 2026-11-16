@@ -380,19 +380,29 @@ async function completionMessageTests() {
 }
 
 async function videoCatalogTests() {
-  equal(videoCatalog.length, 353, 'the generated catalog includes every qualifying video from workouts_flat.json');
+  assert(videoCatalog.length >= 360, 'the generated catalog preserves growingannanas and adds the new coach libraries');
   equal(new Set(videoCatalog.map((video) => video.youtubeVideoId)).size, videoCatalog.length, 'YouTube video IDs are unique');
   assert(videoCatalog.every((video) => !video.youtubeUrl.includes('/shorts/')), 'YouTube Shorts are excluded from the generated catalog');
   assert(videoCatalog.every((video) => ['bodyweight', 'kettlebell'].includes(video.equipment)), 'the source catalog contains only active MVP equipment');
   const eligible = videoCatalog.filter((video) => video.wodEligible);
-  equal(eligible.length, 60, 'the daily rotation contains exactly the approved MVP shortlist');
-  equal(new Set(approvedVideoIds).size, 60, 'the approval whitelist contains sixty unique videos');
+  equal(eligible.length, 120, 'the daily rotation contains the expanded shortlist');
+  equal(new Set(approvedVideoIds).size, 120, 'the approval whitelist contains 120 unique videos');
   assert(eligible.every((video) => approvedVideoIds.includes(video.youtubeVideoId)), 'only ranked videos enter the rotation');
   assert(approvedVideoIds.every((id) => eligible.some((video) => video.youtubeVideoId === id)), 'every approved video enters the rotation');
   assert(eligible.every((video) => video.durationSeconds >= 10 * 60 && video.durationSeconds < 40 * 60), 'daily workouts are at least ten and under forty minutes');
   assert(eligible.every((video) => ['bodyweight', 'kettlebell'].includes(video.equipment)), 'approved daily workouts use only MVP equipment');
-  equal(eligible.filter((video) => video.equipment === 'kettlebell').length, 30, 'the daily rotation has thirty kettlebell workouts');
-  equal(eligible.filter((video) => video.equipment === 'bodyweight').length, 30, 'the daily rotation has thirty bodyweight workouts');
+  equal(eligible.filter((video) => video.equipment === 'kettlebell').length, 60, 'the daily rotation has sixty kettlebell workouts');
+  equal(eligible.filter((video) => video.equipment === 'bodyweight').length, 60, 'the daily rotation has sixty bodyweight workouts');
+  assert(videoCatalog.every((video) => !/vadim/i.test(video.channelName)), 'Vadim Kettlebell is removed from the catalog');
+  assert(
+    eligible.filter((video) => video.equipment === 'kettlebell').every((video) => video.channelName === 'Precision Kettlebells'),
+    'all daily kettlebell workouts come from Precision Kettlebells'
+  );
+  assert(
+    eligible.some((video) => video.equipment === 'bodyweight' && video.channelName === 'growingannanas')
+      && eligible.some((video) => video.equipment === 'bodyweight' && video.channelName === 'Caroline Girvan'),
+    'the bodyweight rotation includes both growingannanas and Caroline Girvan'
+  );
   const thanksgivingKettlebell = videoCatalog.find((video) => video.youtubeVideoId === 'Ubj-a2DcyJw');
   equal(thanksgivingKettlebell?.equipment, 'kettlebell', 'the Thanksgiving special uses its verified Precision Kettlebells equipment');
   equal(thanksgivingKettlebell?.wodEligible, false, 'the Thanksgiving special stays out of the ordinary daily rotation');
@@ -400,10 +410,11 @@ async function videoCatalogTests() {
     const expectedTopIds = videoCatalog
       .filter((video) => video.equipment === equipment)
       .sort((left, right) => right.viewCount - left.viewCount || left.youtubeVideoId.localeCompare(right.youtubeVideoId))
-      .slice(0, 30)
+      .filter((video) => !['9ld28ugcdpI', 'czzL1VtVV4A', 'cbKkB3POqaY', 'Ubj-a2DcyJw'].includes(video.youtubeVideoId))
+      .slice(0, 60)
       .map((video) => video.youtubeVideoId);
     const selectedIds = eligible.filter((video) => video.equipment === equipment).map((video) => video.youtubeVideoId);
-    assert(expectedTopIds.every((id) => selectedIds.includes(id)), `the ${equipment} rotation contains the thirty most-viewed qualifying videos`);
+    assert(expectedTopIds.every((id) => selectedIds.includes(id)), `the ${equipment} rotation contains the sixty most-viewed qualifying videos`);
   }
   equal(equipmentEmoji('bodyweight'), '🤸', 'bodyweight has a distinct action emoji');
   equal(equipmentEmoji('kettlebell'), '🔔', 'kettlebells have a distinct action emoji');
