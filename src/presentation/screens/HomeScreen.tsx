@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  Alert,
-  Linking,
   Pressable,
   StyleSheet,
   Text,
@@ -14,6 +12,7 @@ import type { WorkoutSession } from "../../domain/session";
 import {
   defaultDailyVideoEquipment,
   type DailyVideoWorkoutPair,
+  type VideoWorkout,
 } from "../../domain/videoWorkout";
 import { equipmentLabel, type MvpEquipment } from "../../domain/workout";
 import { colors } from "../../theme/colors";
@@ -28,6 +27,7 @@ type Props = {
   onVault: () => void;
   onSaved: () => void;
   onResume: (session: WorkoutSession) => void;
+  onOpenVideo: (workout: VideoWorkout) => void;
 };
 
 const homeFeatureGreen = "#A9D8D2";
@@ -90,25 +90,16 @@ export function HomeScreen(props: Props) {
     setDailyEquipment(equipment);
   };
 
-  const openDailyWorkout = async () => {
+  const openDailyWorkout = () => {
     if (!dailyWorkout) return;
-    try {
-      analytics.capture("daily_video_opened", {
-        video_id: dailyWorkout.id,
-        equipment: dailyWorkout.equipment,
-        duration_seconds: dailyWorkout.durationSeconds,
-        content_kind: dailyWorkout.contentKind,
-      });
-      await Linking.openURL(dailyWorkout.youtubeUrl);
-    } catch (error) {
-      analytics.error("daily video open failed", error, {
-        video_id: dailyWorkout.id,
-      });
-      Alert.alert(
-        "Could not open YouTube",
-        "Please check your connection and try again.",
-      );
-    }
+    analytics.capture("daily_video_opened", {
+      video_id: dailyWorkout.id,
+      equipment: dailyWorkout.equipment,
+      duration_seconds: dailyWorkout.durationSeconds,
+      content_kind: dailyWorkout.contentKind,
+      destination: "in_app_player",
+    });
+    props.onOpenVideo(dailyWorkout);
   };
 
   return (
@@ -154,7 +145,7 @@ export function HomeScreen(props: Props) {
           </View>
           <VideoWorkoutCard
             workout={dailyWorkout}
-            onOpen={() => void openDailyWorkout()}
+            onOpen={openDailyWorkout}
           />
         </View>
       ) : null}

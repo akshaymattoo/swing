@@ -10,6 +10,7 @@ import { analyticsConfig } from './src/config/analyticsConfig';
 import { appConfig } from './src/config/appConfig';
 import { workoutAudioMode } from './src/config/workoutAudio';
 import type { WorkoutSession } from './src/domain/session';
+import type { VideoWorkout } from './src/domain/videoWorkout';
 import type { WorkoutTemplate } from './src/domain/workout';
 import { colors } from './src/theme/colors';
 import { spacing } from './src/theme/spacing';
@@ -20,10 +21,11 @@ import { CreateWorkoutScreen } from './src/presentation/screens/CreateWorkoutScr
 import { HistoryScreen } from './src/presentation/screens/HistoryScreen';
 import { HomeScreen } from './src/presentation/screens/HomeScreen';
 import { RunnerScreen } from './src/presentation/screens/RunnerScreen';
+import { VideoWorkoutScreen } from './src/presentation/screens/VideoWorkoutScreen';
 import { WorkoutDetailScreen } from './src/presentation/screens/WorkoutDetailScreen';
 import { WorkoutListScreen } from './src/presentation/screens/WorkoutListScreen';
 
-type Route = 'home' | 'vault' | 'saved' | 'create' | 'edit' | 'detail' | 'runner' | 'complete' | 'history';
+type Route = 'home' | 'vault' | 'saved' | 'create' | 'edit' | 'detail' | 'runner' | 'complete' | 'history' | 'video';
 
 export default function App() {
   return (
@@ -39,6 +41,7 @@ function SwingApp() {
   const [initializationError, setInitializationError] = useState<string | null>(null);
   const [route, setRoute] = useState<Route>('home');
   const [selectedWorkout, setSelectedWorkout] = useState<WorkoutTemplate | null>(null);
+  const [selectedVideoWorkout, setSelectedVideoWorkout] = useState<VideoWorkout | null>(null);
   const [activeSession, setActiveSession] = useState<WorkoutSession | null>(null);
   const bellPlayer = useAudioPlayer(bellSound, {
     downloadFirst: true,
@@ -167,7 +170,9 @@ function SwingApp() {
 
   let screen;
   if (route === 'home') {
-    screen = <HomeScreen container={container} onCreate={() => { analytics.capture('home_action_clicked', { action: 'build_workout' }); setRoute('create'); }} onVault={() => { analytics.capture('home_action_clicked', { action: 'explore_vault' }); setRoute('vault'); }} onSaved={() => { analytics.capture('home_action_clicked', { action: 'open_library' }); setRoute('saved'); }} onResume={(session) => { analytics.capture('workout_resumed_from_home', { session_id: session.id, workout_id: session.workoutTemplateId }); setActiveSession(session); setRoute('runner'); }} />;
+    screen = <HomeScreen container={container} onCreate={() => { analytics.capture('home_action_clicked', { action: 'build_workout' }); setRoute('create'); }} onVault={() => { analytics.capture('home_action_clicked', { action: 'explore_vault' }); setRoute('vault'); }} onSaved={() => { analytics.capture('home_action_clicked', { action: 'open_library' }); setRoute('saved'); }} onResume={(session) => { analytics.capture('workout_resumed_from_home', { session_id: session.id, workout_id: session.workoutTemplateId }); setActiveSession(session); setRoute('runner'); }} onOpenVideo={(workout) => { setSelectedVideoWorkout(workout); setRoute('video'); }} />;
+  } else if (route === 'video' && selectedVideoWorkout) {
+    screen = <VideoWorkoutScreen workout={selectedVideoWorkout} onBack={() => { setSelectedVideoWorkout(null); setRoute('home'); }} />;
   } else if (route === 'vault') {
     screen = <WorkoutListScreen title="Vault" emptyMessage="Vault workouts could not be loaded." load={loadVault} onOpenWorkout={openWorkout} onStartWorkout={(workout) => void startWorkout(workout)} showFeatured onBack={() => setRoute('home')} />;
   } else if (route === 'saved') {
@@ -185,7 +190,7 @@ function SwingApp() {
   } else if (route === 'complete' && activeSession) {
     screen = <CompletionScreen session={activeSession} onDone={() => { analytics.capture('completion_action_clicked', { action: 'done', session_id: activeSession.id }); setActiveSession(null); setRoute('home'); }} />;
   } else {
-    screen = <HomeScreen container={container} onCreate={() => setRoute('create')} onVault={() => setRoute('vault')} onSaved={() => setRoute('saved')} onResume={(session) => { setActiveSession(session); setRoute('runner'); }} />;
+    screen = <HomeScreen container={container} onCreate={() => setRoute('create')} onVault={() => setRoute('vault')} onSaved={() => setRoute('saved')} onResume={(session) => { setActiveSession(session); setRoute('runner'); }} onOpenVideo={(workout) => { setSelectedVideoWorkout(workout); setRoute('video'); }} />;
   }
 
   return (
