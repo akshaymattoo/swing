@@ -6,7 +6,7 @@ const config: ExpoConfig = {
   name: 'Swing',
   slug: 'swing',
   owner: 'akshaymattoo',
-  version: '1.0.0',
+  version: '1.0.1',
   icon: './assets/brand/app-icon.png',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
