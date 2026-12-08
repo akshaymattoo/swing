@@ -211,6 +211,15 @@ async function vaultSeedTests() {
   equal(visibleVault.filter((item) => item.equipment === 'bodyweight').length, 25, 'the MVP Vault balances twenty-five bodyweight workouts');
   equal(visibleVault.filter((item) => item.equipment === 'kettlebell').length, 25, 'the MVP Vault balances twenty-five kettlebell workouts');
   assert(visibleVault.every((item) => ['bodyweight', 'kettlebell'].includes(item.equipment)), 'the MVP Vault hides dormant equipment');
+  const sameDayVault = await workoutService.listVault(new Date(2026, 8, 19, 23, 45));
+  const nextDayVault = await workoutService.listVault(new Date(2026, 8, 20, 8));
+  equal(sameDayVault[0]?.id, visibleVault[0]?.id, 'the featured Vault workout stays stable throughout a local day');
+  assert(nextDayVault[0]?.id !== visibleVault[0]?.id, 'the featured Vault workout changes on the next local day');
+  for (const equipment of ['bodyweight', 'kettlebell'] as const) {
+    const todayEquipmentPick = visibleVault.find((item) => item.equipment === equipment);
+    const nextEquipmentPick = nextDayVault.find((item) => item.equipment === equipment);
+    assert(nextEquipmentPick?.id !== todayEquipmentPick?.id, `the featured ${equipment} Vault workout changes on the next local day`);
+  }
   const clearMovements = new Set([
     'Air squats', 'Alternating lunges', 'Bent-over rows', 'Bird dogs', 'Chair squats',
     'Cossack squats', 'Dead bugs', 'Floor press', 'Glute bridges', 'Goblet squats', 'Gorilla rows', 'High knees',

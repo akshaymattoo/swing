@@ -195,7 +195,7 @@ function SwingApp() {
 
   return (
     <View style={styles.app}>
-      <StatusBar style="dark" />
+      <StatusBar hidden={route === 'video'} style={route === 'video' ? 'light' : 'dark'} />
       <View style={styles.screen}>{screen}</View>
       {activeTab ? <BottomNav active={activeTab} onSelect={openTab} /> : null}
     </View>

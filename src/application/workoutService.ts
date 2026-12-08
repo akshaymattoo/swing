@@ -2,6 +2,7 @@ import { createId } from '../domain/id';
 import type { WorkoutDraft, WorkoutTemplate } from '../domain/workout';
 import { isMvpEquipment, workoutDurationSeconds } from '../domain/workout';
 import type { WorkoutRepository } from './ports';
+import { dailyWorkoutIndex, orderWorkoutsForDailyRotation } from './dailyWorkout';
 import { seasonalWorkoutPlanForDate } from './seasonalWorkouts';
 
 export class WorkoutService {
@@ -10,11 +11,22 @@ export class WorkoutService {
   async listVault(date = new Date()) {
     const workouts = await this.workouts.listVault();
     const visible = workouts.filter((workout) => isMvpEquipment(workout.equipment));
+    const rotatedByEquipment = (['bodyweight', 'kettlebell'] as const).map((equipment) => {
+      const ordered = orderWorkoutsForDailyRotation(
+        visible.filter((workout) => workout.equipment === equipment)
+      );
+      const index = dailyWorkoutIndex(date, ordered.length);
+      return index < 0 ? ordered : [...ordered.slice(index), ...ordered.slice(0, index)];
+    });
+    const firstEquipmentIndex = dailyWorkoutIndex(date, rotatedByEquipment.length);
+    const rotated = firstEquipmentIndex === 1
+      ? [...rotatedByEquipment[1], ...rotatedByEquipment[0]]
+      : [...rotatedByEquipment[0], ...rotatedByEquipment[1]];
     const seasonalWorkoutId = seasonalWorkoutPlanForDate(date)?.vaultWorkoutId;
-    if (!seasonalWorkoutId) return visible;
+    if (!seasonalWorkoutId) return rotated;
     return [
-      ...visible.filter((workout) => workout.id === seasonalWorkoutId),
-      ...visible.filter((workout) => workout.id !== seasonalWorkoutId)
+      ...rotated.filter((workout) => workout.id === seasonalWorkoutId),
+      ...rotated.filter((workout) => workout.id !== seasonalWorkoutId)
     ];
   }
 
